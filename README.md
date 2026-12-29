@@ -57,7 +57,7 @@ a previously modified DLL. V4 is superseded and should not be used.
 
 ## 1. Download and build V5
 
-Use GitHub's **Code → Download ZIP**, extract the repository to a permanent
+Open the [latest release](https://github.com/Sandrus/turtlebeach-kb7-icon-enhancer/releases/latest) and download **Source code (zip)**. Extract the archive to a permanent
 folder, then open PowerShell in that folder. Review the script before running it.
 
 ```powershell
