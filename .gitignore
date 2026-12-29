@@ -1,0 +1,6 @@
+# Never distribute vendor binaries or generated DLLs.
+*.dll
+*.dll.*
+*.bak
+*.lnk
+Shortcuts/
