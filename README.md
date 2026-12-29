@@ -2,7 +2,7 @@
 
 **Sharper, larger, label-free application shortcuts for the Command KB7 touchscreen.**
 
-An unofficial Windows-side community patch for Turtle Beach Swarm II. The V4
+An unofficial Windows-side community patch for Turtle Beach Swarm II. The V5
 patch improves how custom application icons are extracted and composed, and
 removes their automatically generated labels. No keyboard firmware is modified.
 
@@ -10,16 +10,16 @@ removes their automatically generated labels. No keyboard firmware is modified.
   <img src="examples/swarm-ii.webp" alt="Swarm II preview showing six enhanced shortcut icons" width="270">
 </p>
 
-*Actual Swarm II application preview with the V4 patch and the example icon pack.*
+*Actual Swarm II application preview captured with V4 and the example icon pack. V5 retains the same visual design.*
 
-## What V4 changes
+## What V5 changes
 
-| Feature | Original behavior | V4 |
+| Feature | Original behavior | V5 |
 |---|---|---|
 | Shortcut icon extraction | Can use a low-resolution icon | Prefers the existing high-resolution shell image path (up to 256 px) |
 | Icon scale | 55% of the image canvas | 100% |
 | Composition | Shifted up by 10 px | Centered |
-| Shortcut labels | Visible | Hidden |
+| Application shortcut labels | Visible | Hidden (scoped to application shortcuts) |
 
 The custom icon canvas observed on the tested KB7 is 142 × 148 pixels.
 The patch does not change the screen resolution or widget grid. A source
@@ -39,10 +39,23 @@ image with transparent padding may still appear smaller than the canvas.
   rejects the modified DLL, restore the original.
 - Swarm II updates or repairs may restore the DLL. Do not reuse the patch on
   a newly updated DLL unless the original hash still matches.
-- Label removal may also affect other custom shortcut types. This patch is
-  unsupported by Turtle Beach. Use at your own discretion and keep a backup.
+- V5 narrows label removal to the application-shortcut naming branch, leaving
+  the shared widget text routine intact. Other shortcut types may still show
+  their labels. This patch is unsupported by Turtle Beach. Keep a backup.
 
-## 1. Download and build V4
+## V5 update: CPU temperature fix
+
+V4 could cause the CPU temperature widget to report 0 °C. Restoring the
+shared label-copying routine restored temperature readings during testing.
+V5 instead leaves the application-specific name empty and keeps the original
+shared routine. The maintainer verified normal CPU temperature reporting and
+icon behavior on their KB7 with V5; other systems are untested.
+
+**Upgrading from V4:** Close Swarm II, restore your verified original DLL
+using the rollback instructions below, then build and install V5. Do not patch
+a previously modified DLL. V4 is superseded and should not be used.
+
+## 1. Download and build V5
 
 Use GitHub's **Code → Download ZIP**, extract the repository to a permanent
 folder, then open PowerShell in that folder. Review the script before running it.
@@ -57,7 +70,7 @@ By default, the script reads:
 C:\Program Files\Turtle Beach Swarm II\Data\Devices\COMMAND_KB7\COMMAND_KB7.dll
 ```
 
-It creates `COMMAND_KB7-v4-MAX-NoLabel.dll` in the current directory and
+It creates `COMMAND_KB7-v5-Scoped-NoLabel.dll` in the current directory and
 does not overwrite or install anything. If Swarm II is installed elsewhere,
 provide `-Source 'C:\path\to\COMMAND_KB7.dll'`.
 
@@ -66,7 +79,7 @@ provide `-Source 'C:\path\to\COMMAND_KB7.dll'`.
 | File | SHA-256 |
 |---|---|
 | Original DLL | `298492026B7B6E8FCAD4EE2551CD5E7AEDEAB1B6AC8C6ABDDCB0EB94C25C7055` |
-| V4 generated DLL | `99870030BA3665BA8520DCE7019961F2DDBD2EB687533544D830AFD11162F20` |
+| V5 generated DLL | `A271AAC544510E45AD23C7C11FF514A2B880E74471D8599D0DBB4A8D82289DC1` |
 
 No vendor binary is downloaded or distributed. Only the four small
 byte-level changes are implemented in the script.
@@ -80,21 +93,27 @@ byte-level changes are implemented in the script.
 ```powershell
 $dll = Join-Path $env:ProgramFiles 'Turtle Beach Swarm II\Data\Devices\COMMAND_KB7\COMMAND_KB7.dll'
 $backup = Join-Path (Get-Location) 'COMMAND_KB7-original.dll'
-if (Test-Path -LiteralPath $backup) { throw 'Backup already exists; do not overwrite it.' }
 if ((Get-FileHash -LiteralPath $dll -Algorithm SHA256).Hash -ne '298492026B7B6E8FCAD4EE2551CD5E7AEDEAB1B6AC8C6ABDDCB0EB94C25C7055') {
     throw 'Installed DLL does not match the supported original.'
 }
-$patch = Join-Path (Get-Location) 'COMMAND_KB7-v4-MAX-NoLabel.dll'
-if ((Get-FileHash -LiteralPath $patch -Algorithm SHA256).Hash -ne '99870030BA3665BA8520DCE7019961F2DDBD2EB687533544D830AFD11162F20') {
-    throw 'V4 patch hash does not match.'
+$patch = Join-Path (Get-Location) 'COMMAND_KB7-v5-Scoped-NoLabel.dll'
+if ((Get-FileHash -LiteralPath $patch -Algorithm SHA256).Hash -ne 'A271AAC544510E45AD23C7C11FF514A2B880E74471D8599D0DBB4A8D82289DC1') {
+    throw 'V5 patch hash does not match.'
 }
-Copy-Item -LiteralPath $dll -Destination $backup -ErrorAction Stop
+if (Test-Path -LiteralPath $backup) {
+    if ((Get-FileHash -LiteralPath $backup -Algorithm SHA256).Hash -ne '298492026B7B6E8FCAD4EE2551CD5E7AEDEAB1B6AC8C6ABDDCB0EB94C25C7055') {
+        throw 'Existing backup does not match the supported original; do not overwrite it.'
+    }
+} else {
+    Copy-Item -LiteralPath $dll -Destination $backup -ErrorAction Stop
+}
 Copy-Item -LiteralPath $patch -Destination $dll -Force -ErrorAction Stop
 ```
 
 3. Relaunch Swarm II. Remove and re-add the application shortcuts you want to
    refresh; existing icon images can remain cached.
-4. Verify the shortcut appears correctly on the KB7 and launches its application.
+4. Verify the shortcut appears correctly on the KB7, launches its application,
+   and the CPU temperature widget continues to report correctly.
 
 ## 3. Optional: matching dark icons
 
@@ -130,6 +149,8 @@ script.
   may still reuse a cached image.
 - **Icon still blurred:** Prefer a custom ICO containing a genuine 256 px
   frame. Increasing only the image dimensions cannot restore lost detail.
+- **CPU temperature stays at 0 °C:** Ensure you are using V5, not V4. If the
+  issue persists, restore the original DLL and report both test results.
 - **Swarm II fails to start:** Close it and restore the original DLL. Do not
   disable signature enforcement or other security features.
 
@@ -155,7 +176,7 @@ instead.
 
 This project was developed with AI assistance (ChatGPT): binary analysis,
 patch design, PowerShell scripting, icon artwork and documentation. The
-maintainer tested the resulting V4 patch on their own physical Command KB7
+maintainer tested V4 and V5 on their own physical Command KB7
 and supplied the screenshot above. AI assistance is disclosed for transparency;
 independent review and bug reports are welcome.
 
