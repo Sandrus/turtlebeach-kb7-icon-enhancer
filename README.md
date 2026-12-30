@@ -7,10 +7,10 @@ patch improves how custom application icons are extracted and composed, and
 removes their automatically generated labels. No keyboard firmware is modified.
 
 <p align="center">
-  <img src="examples/swarm-ii.webp" alt="Swarm II preview showing six enhanced shortcut icons" width="270">
+  <img src="examples/swarm-ii.webp" alt="Swarm II preview showing twelve enhanced shortcut icons" width="292">
 </p>
 
-*Actual Swarm II application preview captured with V4 and the example icon pack. V5 retains the same visual design.*
+*Actual Swarm II application preview captured with V5 and the expanded dark icon collection.*
 
 ## What V5 changes
 
@@ -43,15 +43,9 @@ image with transparent padding may still appear smaller than the canvas.
   the shared widget text routine intact. Other shortcut types may still show
   their labels. This patch is unsupported by Turtle Beach. Keep a backup.
 
-## V5 update: CPU temperature fix
+## Upgrading from V4
 
-V4 could cause the CPU temperature widget to report 0 °C. Restoring the
-shared label-copying routine restored temperature readings during testing.
-V5 instead leaves the application-specific name empty and keeps the original
-shared routine. The maintainer verified normal CPU temperature reporting and
-icon behavior on their KB7 with V5; other systems are untested.
-
-**Upgrading from V4:** Close Swarm II, restore your verified original DLL
+Close Swarm II, restore your verified original DLL
 using the rollback instructions below, then build and install V5. Do not patch
 a previously modified DLL. V4 is superseded and should not be used.
 
@@ -113,14 +107,13 @@ Copy-Item -LiteralPath $patch -Destination $dll -Force -ErrorAction Stop
 3. Relaunch Swarm II. Remove and re-add the application shortcuts you want to
    refresh; existing icon images can remain cached.
 4. Verify the shortcut appears correctly on the KB7, launches its application,
-   and the CPU temperature widget continues to report correctly.
+   and other widgets continue to work correctly.
 
 ## 3. Optional: matching dark icons
 
 ![Six matching dark icons](examples/icon-pack.png)
 
-The included example Windows ICO files contain eight sizes (16, 24, 32, 48, 64,
-96, 128 and 256 px): Battle.net, Discord, Roblox, Minecraft, Chrome and Steam.
+The [dark icon collection](https://github.com/Sandrus/turtlebeach-kb7-icon-enhancer/tree/main/icons) on the main branch includes multiresolution Windows ICO files (16, 24, 32, 48, 64, 96, 128 and 256 px). The six original examples above are supported by the shortcut creation script.
 
 To keep your usual Windows shortcuts unchanged, create separate copies for
 the KB7:
@@ -149,8 +142,6 @@ script.
   may still reuse a cached image.
 - **Icon still blurred:** Prefer a custom ICO containing a genuine 256 px
   frame. Increasing only the image dimensions cannot restore lost detail.
-- **CPU temperature stays at 0 °C:** Ensure you are using V5, not V4. If the
-  issue persists, restore the original DLL and report both test results.
 - **Swarm II fails to start:** Close it and restore the original DLL. Do not
   disable signature enforcement or other security features.
 
