@@ -7,7 +7,7 @@ patch improves how custom application icons are extracted and composed, and
 removes their automatically generated labels. No keyboard firmware is modified.
 
 <p align="center">
-  <img src="examples/swarm-ii.webp" alt="Swarm II preview showing twelve enhanced shortcut icons" width="292">
+  <img src="examples/swarm-ii-v5.webp" alt="Swarm II preview showing twelve enhanced shortcut icons" width="292">
 </p>
 
 *Actual Swarm II application preview captured with V5 and the expanded dark icon collection.*
