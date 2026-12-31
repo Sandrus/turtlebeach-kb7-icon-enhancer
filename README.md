@@ -7,10 +7,10 @@ patch improves how custom application icons are extracted and composed, and
 removes their automatically generated labels. No keyboard firmware is modified.
 
 <p align="center">
-  <img src="examples/swarm-ii-v5.webp" alt="Swarm II preview showing twelve enhanced shortcut icons" width="292">
+  <img src="examples/swarm-ii-before-after.webp" alt="Before and after comparison: six application shortcuts in stock Swarm II and with the V5 patch plus matching dark icons" width="640">
 </p>
 
-*Actual Swarm II application preview captured with V5 and the expanded dark icon collection.*
+*Actual Swarm II previews of the same six applications before and after the V5 patch and dark icon collection. Screenshots are cropped for comparison, not retouched.*
 
 ## What V5 changes
 
@@ -168,7 +168,7 @@ instead.
 This project was developed with AI assistance (ChatGPT): binary analysis,
 patch design, PowerShell scripting, icon artwork and documentation. The
 maintainer tested V4 and V5 on their own physical Command KB7
-and supplied the screenshot above. AI assistance is disclosed for transparency;
+and supplied the screenshots above. AI assistance is disclosed for transparency;
 independent review and bug reports are welcome.
 
 ## License
